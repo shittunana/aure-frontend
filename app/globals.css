@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ivory: #f7f3ec;
+  --color-ink: #211d18;
+  --color-gold: #a9834f;
+  --color-gold-soft: #cbb488;
+  --color-emerald: #14301f;
+  --color-sand: #e4d8c4;
+}
+
+@keyframes marquee {
+  0% {transform: translateX(100vw);}
+  100% {transform: translateX(-100%);}
+}
+
+.animate-marquee {
+  animation: marquee 40s linear infinite;
+  width: max-content;
+}
+
+.animate-marquee:hover {
+  animation-play-state:paused;
+}
