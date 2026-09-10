@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -67,7 +68,7 @@ export default function HeroBanner() {
                         <div className="absolute inset-0 flex flex-col justify-center items-center text-center px-4 z-20">
                             <h1 className="text-4xl md:text-6xl font-bold text-white drop-shadow-md mb-4">{slide.title }</h1>
                             <p className="text-lg md:text-xl text-white drop-shadow-md mb-8">{ slide.subtitle}</p>
-                            <button className="bg-white text-ink px-8 py-3 rounded-md font-bold hover:bg-emerald hover:text-white transition-colors">Shop Now</button>
+                            <Link href="/shop" className="bg-white text-ink px-8 py-3 rounded-md font-bold hover:bg-emerald hover:text-white transition-colors">Shop Now</Link>
                         </div>
                     </div>
                 ))}

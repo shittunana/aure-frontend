@@ -1,7 +1,9 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCartPlus, faFilter } from "@fortawesome/free-solid-svg-icons";
+// import { faHeart } from "@fortawesome/free-regular-svg-icons";
+import { faCartPlus, faFilter, faHeart} from "@fortawesome/free-solid-svg-icons";
 
 export default function ShopPage() {
     const products = [
@@ -128,9 +130,9 @@ export default function ShopPage() {
                 </div>
 
                 <div className="flex flex-col md:flex-row gap-8">
-                    <aside className="w-full md:w-64 flex-shrink-0">
+                    <aside className="w-full md:w-64 shrink-0">
                         <div className="flex items-center gap-2 mb-4 font-bold text-ink md:hidden">
-                            <FontAwesomeIcon icon={faFilter } className="w-4 h-4" /> Filters
+                            <FontAwesomeIcon icon={ faFilter } className="w-4 h-4"/> Filters
                         </div>
 
                         <div className="space-y-8 md:block hidden">
@@ -164,15 +166,33 @@ export default function ShopPage() {
                         {products.map((products) => (
                             <Link href={`/shop/${products.id}`} key={products.id} className="group cursor-pointer flex flex-col">
                                 <div className="relative w-full aspect-square bg-white border border-stone-100 rounded-xl overflow-hidden mb-4 shadow-sm group-hover:shadow-md transition-shadow">
+                                    <button
+                                        onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        alert("Backend will add this to wishlist soon.");
+                                        }}
+                                        className="absolute top-3 left-3 z-30 w-8 h-8 text-stone-300 hover:text-red-500 transition-all  flex items-center justify-center"
+                                        >
+                                        <FontAwesomeIcon icon={faHeart} className="w-4 h-4" />
+                                    </button>
                                     <Image src={products.image} alt={products.name} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-contain group-hover:scale-105 transition-transform duration-500 p-4" />
                                     <div className="absolute bottom-4 left-4 right-4 bg-ink text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-xl opacity-0 translate-y-4 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 hover:bg-emerald flex items-center justify-center gap-2 z-20">
-                                        <FontAwesomeIcon icon={ faCartPlus} /> Add to Cart
+                                        <button
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                alert("Backend will work on this soon.")
+                                            }}>
+                                            <FontAwesomeIcon icon={faCartPlus} />
+                                            Add to Cart
+                                            </button>
                                     </div>
                                 </div>
-                                <span className="text-xs font-bold text-stone-400 uppercase tracking wider mb-1">{products.brand}
+                                <span className="text-xs font-bold text-stone-400 uppercase tracking wider mb-1">{products.brand}</span>
                                     <h3 className="text-sm md:text-base font-semibold text-ink line-clamp-2 group-hover:text-emerald transition-colors">{ products.name}</h3>
                                     <p className="text-emerald font-bold mt-2">{ products.price}</p>
-                                </span>
+                                
 
                             </Link>
                         ))}

@@ -113,7 +113,7 @@ export default function ProductGrid() {
                     <div key={products.id} className="min-w-[220px] md:min-w-[280px] snap-start group cursor-pointer flex flex-col">
                         <div className="relative w-full aspect-square bg-white border border-stone-100 rounded-xl overflow-hidden mb-4 shadow-sm group-hover:shadow-md transition-shadow">
                             <button
-                                onClick={() => <FontAwesomeIcon icon={ faHeartSolid} />}
+                                onClick={() => { <FontAwesomeIcon icon={faHeartSolid} />; alert("Backend will work on this soon.") }}
                                 className="absolute top-3 left-3 z-10 text-stone-400 hover:text-emerald ">
                                 <FontAwesomeIcon icon={ faHeart } className="w-4 h-4" />
                             </button>

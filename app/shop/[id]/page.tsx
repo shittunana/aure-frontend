@@ -72,7 +72,7 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
                         </div>
 
                         {/* <div className="flex gap-4 mb-10"> */}
-                            <button className="flex-1 bg-ink text-white font-bold py-4 rounded-xl hover:bg-ink/90 transition-colors shadow-lg">
+                            <button onClick={() => alert("Backend will work on this soon!")} className="flex-1 bg-ink text-white font-bold py-4 rounded-xl hover:bg-ink/90 transition-colors shadow-lg">
                                 Add to Cart
                             </button>
 

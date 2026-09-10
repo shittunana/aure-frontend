@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faXmark } from "@fortawesome/free-solid-svg-icons";
@@ -23,7 +24,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 </button>
 
                 <h2 className="text-2xl font-bold text-center text-ink mb-6">
-                    {view === "signin" ? "Sign In" : "Create a account."}
+                    {view === "signin" ? "Sign In" : "Create an account."}
                 </h2>
 
 
@@ -32,7 +33,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                         <>
                             <div className="flex flex-col gap-1">
                                 <label className="text-sm font-semibold text-ink">Full Name *</label>
-                                <input type="text" placeholder="e.g. Aisha Shittu Eniola" className="w-full px-4 py-3 rounded-md border border-stone-300 focus:outline-none focus:border-emerald"/>
+                                <input type="text" placeholder="Enter your full name" className="w-full px-4 py-3 rounded-md border border-stone-300 focus:outline-none focus:border-emerald"/>
                             </div>
                             <div className="flex flex-col gap-1">
                                 <label className="text-sm font-semibold text-ink">Date of Birth *</label>
@@ -64,7 +65,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                                 <input type="checkbox" className="w-4 h-4 accent-emerald" />
                                 Remember Me
                             </label>
-                            <button type="button" className="text-xs font-medium text-emerald hover:underline">Forgot Password?</button>
+                            <Link  href="/forgot-password" type="button" className="text-xs font-medium text-emerald hover:underline">Forgot Password?</Link>
                         </div>
                     )}
 

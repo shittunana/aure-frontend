@@ -45,7 +45,7 @@ export default function BrandCarousel() {
                         style={{ transform: `translateX(-${activeIndex * 100}%)` }}
                     >
                         {slides.map((slide, index) => (
-                            <div key={index} className="w-full flex-shrink-0 flex justify-between items-center gap-4 px-4 md:px-12">
+                            <div key={index} className="w-full shrink-0 flex justify-between items-center gap-4 px-4 md:px-12">
                                 {slide.map(brand => (
                                     <div key={brand.id} className="relative flex items-center justify-center transition-transform duration-300 cursor-pointer h-20 w-32 md:h-32 md:w-56 hover:scale-110">
                                 
@@ -53,6 +53,7 @@ export default function BrandCarousel() {
                                             src={brand.image} 
                                             alt={brand.name} 
                                             fill 
+                                            sizes="(max-width: 768px) 100vw, 50vw"
                                             className="object-contain mix-blend-multiply" 
                                         /> 
                                        
