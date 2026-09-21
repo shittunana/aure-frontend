@@ -1,109 +1,101 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTrash, faCartPlus, faHeartCrack } from "@fortawesome/free-solid-svg-icons";
+import { faTrash, faShoppingCart } from "@fortawesome/free-solid-svg-icons";
 
 export default function WishlistPage() {
-    // MOCK WISHLIST ITEMS (Will be fetched from your Django backend later)
-    const [wishlistItems, setWishlistItems] = useState([
-        {
-            id: 5,
-            name: "Corsx Hyaluronic Acid Intensive Cream",
-            brand: "COSRX",
-            price: "₦12,900",
-            image: "/images/products/corsx-cream.jpg",
-        },
-        {
-            id: 10,
-            name: "CeraVe Skin Renewing Retinol Serum",
-            brand: "CeraVe",
-            price: "₦18,500",
-            image: "/images/products/cerave-serum.jpg"
-        }
-    ]);
+    const [wishlistItems, setWishlistItems] = useState<any[]>([]);
+    const [isLoaded, setIsLoaded] = useState(false);
 
-    // Handle removing an item from the wishlist
-    const removeFromWishlist = (id: number) => {
-        setWishlistItems(prev => prev.filter(item => item.id !== id));
+    useEffect(() => {
+        const stored = JSON.parse(localStorage.getItem('aure_wishlist') || '[]');
+        setWishlistItems(stored);
+        setIsLoaded(true);
+    }, []);
+
+    const removeFromWishlist = (e: React.MouseEvent, productId: string) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const updatedWishlist = wishlistItems.filter((item) => item.id.toString() !== productId);
+        setWishlistItems(updatedWishlist);
+        localStorage.setItem('aure_wishlist', JSON.stringify(updatedWishlist));
     };
+
+    if (!isLoaded) {
+        return <div className="min-h-screen bg-ivory pt-32 text-center font-bold text-ink text-xl">Loading your wishlist...</div>;
+    }
 
     return (
         <main className="min-h-screen bg-ivory pt-12 pb-20 px-4">
             <div className="max-w-7xl mx-auto w-full">
-                
-                {/* Page Header */}
                 <div className="mb-10 border-b border-stone-200 pb-6">
                     <h1 className="text-4xl font-bold text-ink mb-2">My Wishlist</h1>
-                    <p className="text-stone-500">Items you've saved for later.</p>
+                    <p className="text-stone-500">
+                        {wishlistItems.length === 0 
+                            ? "Your wishlist is currently empty." 
+                            : `You have ${wishlistItems.length} item${wishlistItems.length === 1 ? '' : 's'} saved.`}
+                    </p>
                 </div>
 
-                {/* Conditional Rendering: Empty State vs Grid */}
                 {wishlistItems.length === 0 ? (
-                    
-                    <div className="flex flex-col items-center justify-center py-20 text-center bg-white border border-stone-100 rounded-2xl shadow-sm">
-                        <FontAwesomeIcon icon={faHeartCrack} className="w-16 h-16 text-stone-200 mb-6" />
-                        <h2 className="text-2xl font-bold text-ink mb-3">Your wishlist is empty</h2>
-                        <p className="text-stone-500 mb-8 max-w-md">Looks like you haven't saved any products yet. Explore our shop to find your next skincare favorite!</p>
-                        <Link href="/shop" className="bg-ink text-white font-bold py-3 px-8 rounded-xl hover:bg-emerald transition-colors shadow-lg">
+                    <div className="py-20 text-center bg-white border border-stone-100 rounded-2xl shadow-sm">
+                        <h2 className="text-xl font-bold text-ink mb-2">Nothing to see here yet</h2>
+                        <p className="text-stone-500">Explore our shop and tap the heart icon to save your favorites.</p>
+                        <Link href="/shop" className="inline-block mt-6 px-6 py-3 bg-ink hover:bg-emerald text-white font-bold rounded-xl transition-colors">
                             Continue Shopping
                         </Link>
                     </div>
-
                 ) : (
-                    
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                        {wishlistItems.map((item) => (
-                            <div key={item.id} className="bg-white border border-stone-100 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col group">
-                                
-                                {/* Image Container */}
-                                <div className="relative w-full aspect-square p-4 bg-white">
-                                    {/* Delete Button */}
-                                    <button 
-                                        onClick={() => removeFromWishlist(item.id)}
-                                        className="absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center bg-stone-50 text-stone-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-colors border border-stone-200 hover:border-red-200 shadow-sm"
-                                        title="Remove from wishlist"
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12">
+                        {wishlistItems.map((product) => (
+                            <Link href={`/shop/${product.id}`} key={product.id} className="group cursor-pointer flex flex-col">
+                                <div className="relative w-full aspect-square bg-white rounded-2xl overflow-hidden mb-4 shadow-sm group-hover:shadow-md transition-shadow">
+                                    <button
+                                        onClick={(e) => removeFromWishlist(e, product.id.toString())}
+                                        className="absolute top-4 left-4 z-30 text-stone-300 hover:text-red-500 transition-colors"
                                     >
-                                        <FontAwesomeIcon icon={faTrash} className="w-4 h-4" />
+                                        <FontAwesomeIcon icon={faTrash} className="w-5 h-5" />
                                     </button>
                                     
-                                    <Link href={`/shop/${item.id}`}>
-                                        <Image 
-                                            src={item.image} 
-                                            alt={item.name} 
-                                            fill 
-                                            sizes="(max-width: 768px) 100vw, 25vw" 
-                                            className="object-contain p-4 group-hover:scale-105 transition-transform duration-500" 
-                                        />
-                                    </Link>
-                                </div>
-                                
-                                {/* Details & Actions */}
-                                <div className="p-5 flex flex-col flex-1 border-t border-stone-50">
-                                    <span className="text-xs font-bold text-stone-400 uppercase tracking-wider mb-1">
-                                        {item.brand}
-                                    </span>
-                                    <Link href={`/shop/${item.id}`}>
-                                        <h3 className="text-sm font-semibold text-ink line-clamp-2 hover:text-emerald transition-colors mb-2">
-                                            {item.name}
-                                        </h3>
-                                    </Link>
-                                    <p className="text-emerald font-bold mb-4 mt-auto">
-                                        {item.price}
-                                    </p>
+                                    <Image 
+                                        src={product.image} 
+                                        alt={product.name} 
+                                        fill 
+                                        sizes="(max-width: 768px) 100vw, 25vw" 
+                                        className="object-contain p-8 group-hover:scale-105 transition-transform duration-500" 
+                                    />
                                     
-                                    <button 
-                                        onClick={() => alert("Backend will move this to cart soon.")}
-                                        className="w-full bg-stone-100 text-ink font-semibold py-2.5 rounded-lg text-sm hover:bg-emerald hover:text-white transition-colors flex items-center justify-center gap-2"
-                                    >
-                                        <FontAwesomeIcon icon={faCartPlus} className="w-4 h-4" />
-                                        Move to Cart
-                                    </button>
+                                    <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm border border-stone-200 text-ink font-semibold py-3 px-4 rounded-xl text-sm shadow-lg opacity-0 translate-y-4 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 hover:text-emerald flex items-center justify-center z-20">
+                                        <button
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                alert("Added to Cart");
+                                            }}
+                                            className="w-full h-full flex items-center justify-center gap-2"
+                                        >
+                                            <FontAwesomeIcon icon={faShoppingCart} />
+                                            Add to Cart
+                                        </button>
+                                    </div>
                                 </div>
 
-                            </div>
+                                <div className="flex flex-col">
+                                    <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest mb-1">
+                                        {product.brand}
+                                    </span>
+                                    <h3 className="text-sm md:text-base font-semibold text-ink line-clamp-2 group-hover:text-emerald transition-colors leading-snug">
+                                        {product.name}
+                                    </h3>
+                                    <p className="text-ink font-bold mt-2">
+                                        {product.price}
+                                    </p>
+                                </div>
+                            </Link>
                         ))}
                     </div>
                 )}
