@@ -1,110 +1,78 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faUser, faBoxOpen, faHeart, faArrowRightFromBracket, faLocationDot } from "@fortawesome/free-solid-svg-icons";
+import { faBoxOpen, faHeart, faUser } from "@fortawesome/free-solid-svg-icons";
 
 export default function DashboardPage() {
-    const recentOrders = [
-        { id: "AUR-739102", date: "Sep 2, 2026", status: "Processing", total: "₦ 33,000" },
-        { id: "AUR-194857", date: "Aug 15, 2026", status: "Delivered", total: "₦ 14,500" }
-    ];
+    const router = useRouter();
+    const [user, setUser] = useState<{name: string, email: string} | null>(null);
+
+    useEffect(() => {
+        const storedUser = localStorage.getItem('aure_user');
+        if (!storedUser) {
+            router.push('/');
+        } else {
+            setUser(JSON.parse(storedUser));
+        }
+    }, [router]);
+
+    const handleLogout = () => {
+        localStorage.removeItem('aure_user');
+        window.dispatchEvent(new Event('authStatusChanged'));
+        router.push('/');
+    };
+
+    if (!user) return <div className="min-h-screen bg-ivory pt-32 text-center font-bold">Loading...</div>;
 
     return (
-        <main className="min-h-screen bg-stone-50 pt-10 pb-20 px-4">
+        <main className="min-h-screen bg-stone-50 pt-12 pb-20 px-4">
             <div className="max-w-6xl mx-auto w-full">
                 
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-ink">My Account</h1>
+                <div className="mb-10 flex items-center text-sm font-medium text-stone-500">
+                    <Link href="/" className="hover:text-emerald transition-colors">Home</Link>
+                    <span className="mx-2">&gt;</span>
+                    <span className="text-ink font-bold">Dashboard</span>
                 </div>
 
-                <div className="flex flex-col md:flex-row gap-8">
-                    
-                    <aside className="w-full md:w-64 shrink-0">
-                        <div className="bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden">
-                            <div className="p-6 border-b border-stone-100 bg-emerald/5">
-                                <h3 className="font-bold text-ink text-lg">Welcome back!</h3>
-                                <p className="text-sm text-stone-500">you@example.com</p>
-                            </div>
-                            <nav className="flex flex-col py-2">
-                                <Link href="/dashboard" className="flex items-center gap-3 px-6 py-3 text-emerald font-semibold bg-stone-50 border-r-4 border-emerald">
-                                    <FontAwesomeIcon icon={faUser} className="w-4 h-4" /> Overview
-                                </Link>
-                                <Link href="#" className="flex items-center gap-3 px-6 py-3 text-stone-500 hover:text-ink hover:bg-stone-50 transition-colors font-medium">
-                                    <FontAwesomeIcon icon={faBoxOpen} className="w-4 h-4" /> Order History
-                                </Link>
-                                <Link href="/wishlist" className="flex items-center gap-3 px-6 py-3 text-stone-500 hover:text-ink hover:bg-stone-50 transition-colors font-medium">
-                                    <FontAwesomeIcon icon={faHeart} className="w-4 h-4" /> Wishlist
-                                </Link>
-                                <Link href="#" className="flex items-center gap-3 px-6 py-3 text-stone-500 hover:text-ink hover:bg-stone-50 transition-colors font-medium">
-                                    <FontAwesomeIcon icon={faLocationDot} className="w-4 h-4" /> Addresses
-                                </Link>
-                                <button className="flex items-center gap-3 px-6 py-3 text-red-500 hover:bg-red-50 transition-colors font-medium text-left w-full mt-2 border-t border-stone-100">
-                                    <FontAwesomeIcon icon={faArrowRightFromBracket} className="w-4 h-4" /> Sign Out
-                                </button>
-                            </nav>
+                <div className="flex flex-col md:flex-row items-center justify-between mb-10 border-b border-stone-200 pb-6 gap-4">
+                    <div>
+                        <h1 className="text-4xl font-bold text-ink mb-2">Welcome, {user.name}</h1>
+                        <p className="text-stone-500">{user.email}</p>
+                    </div>
+                    <button onClick={handleLogout} className="px-6 py-3 bg-red-50 text-red-600 font-bold rounded-xl hover:bg-red-100 transition-colors">
+                        Sign Out
+                    </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="bg-white p-8 rounded-3xl border border-stone-100 shadow-sm flex flex-col items-center text-center">
+                        <div className="w-16 h-16 bg-emerald/10 text-emerald rounded-full flex items-center justify-center mb-4">
+                            <FontAwesomeIcon icon={faBoxOpen} className="w-8 h-8" />
                         </div>
-                    </aside>
+                        <h3 className="font-bold text-xl text-ink mb-2">Orders</h3>
+                        <p className="text-stone-500 mb-6">Track, return, or buy things again.</p>
+                        <button className="w-full py-3 bg-stone-100 text-ink font-bold rounded-xl hover:bg-stone-200">View Orders</button>
+                    </div>
 
-                    <div className="flex-1 space-y-6">
-                        
-                        <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-stone-100">
-                            <div className="flex justify-between items-center mb-6">
-                                <h2 className="text-xl font-bold text-ink">Recent Orders</h2>
-                                <Link href="#" className="text-sm font-semibold text-emerald hover:underline">View All</Link>
-                            </div>
-                            
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left text-sm">
-                                    <thead className="border-b border-stone-200 text-stone-500">
-                                        <tr>
-                                            <th className="pb-3 font-medium">Order ID</th>
-                                            <th className="pb-3 font-medium">Date</th>
-                                            <th className="pb-3 font-medium">Status</th>
-                                            <th className="pb-3 font-medium text-right">Total</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-stone-100">
-                                        {recentOrders.map((order) => (
-                                            <tr key={order.id} className="hover:bg-stone-50 transition-colors">
-                                                <td className="py-4 font-semibold text-ink">{order.id}</td>
-                                                <td className="py-4 text-stone-500">{order.date}</td>
-                                                <td className="py-4">
-                                                    <span className={`px-3 py-1 rounded-full text-xs font-bold ${order.status === 'Processing' ? 'bg-amber-100 text-amber-700' : 'bg-emerald/10 text-emerald'}`}>
-                                                        {order.status}
-                                                    </span>
-                                                </td>
-                                                <td className="py-4 text-right font-bold text-ink">{order.total}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                    <div className="bg-white p-8 rounded-3xl border border-stone-100 shadow-sm flex flex-col items-center text-center">
+                        <div className="w-16 h-16 bg-emerald/10 text-emerald rounded-full flex items-center justify-center mb-4">
+                            <FontAwesomeIcon icon={faHeart} className="w-8 h-8" />
                         </div>
+                        <h3 className="font-bold text-xl text-ink mb-2">Wishlist</h3>
+                        <p className="text-stone-500 mb-6">View your saved skincare items.</p>
+                        <Link href="/wishlist" className="w-full py-3 bg-stone-100 text-ink font-bold rounded-xl hover:bg-stone-200 block">View Wishlist</Link>
+                    </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-stone-100">
-                                <h2 className="text-lg font-bold text-ink mb-4">Account Details</h2>
-                                <div className="space-y-1 text-sm text-stone-600">
-                                    <p className="font-semibold text-ink">Jane Doe</p>
-                                    <p>you@example.com</p>
-                                    <p>+234 800 000 0000</p>
-                                </div>
-                                <button className="mt-4 text-sm font-semibold text-emerald hover:underline">Edit Details</button>
-                            </div>
-
-                            <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-stone-100">
-                                <h2 className="text-lg font-bold text-ink mb-4">Default Address</h2>
-                                <div className="space-y-1 text-sm text-stone-600">
-                                    <p className="font-semibold text-ink">Jane Doe</p>
-                                    <p>123 Example Street</p>
-                                    <p>Victoria Island, Lagos</p>
-                                    <p>Nigeria</p>
-                                </div>
-                                <button className="mt-4 text-sm font-semibold text-emerald hover:underline">Edit Address</button>
-                            </div>
+                    <div className="bg-white p-8 rounded-3xl border border-stone-100 shadow-sm flex flex-col items-center text-center">
+                        <div className="w-16 h-16 bg-emerald/10 text-emerald rounded-full flex items-center justify-center mb-4">
+                            <FontAwesomeIcon icon={faUser} className="w-8 h-8" />
                         </div>
-
+                        <h3 className="font-bold text-xl text-ink mb-2">Addresses</h3>
+                        <p className="text-stone-500 mb-6">Manage shipping and billing addresses.</p>
+                        <button className="w-full py-3 bg-stone-100 text-ink font-bold rounded-xl hover:bg-stone-200">Edit Addresses</button>
                     </div>
                 </div>
             </div>
