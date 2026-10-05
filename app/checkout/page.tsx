@@ -175,13 +175,7 @@ export default function CheckoutPage() {
                         </div>
 
                         <div className="space-y-3 mb-8">
-                            <label className={`block border-2 p-4 rounded-xl cursor-pointer transition-colors ${paymentMethod === 'seerbit' ? 'border-emerald' : 'border-stone-200'}`}>
-                                <div className="flex items-center gap-3">
-                                    <input type="radio" name="payment" checked={paymentMethod === 'seerbit'} onChange={() => setPaymentMethod('seerbit')} className="accent-emerald" />
-                                    <span className="font-bold text-ink">SeerBit</span>
-                                </div>
-                                <p className="text-xs text-stone-500 mt-1 pl-6">Debit/Credit Cards, Online Banking, Bank Transfers.</p>
-                            </label>
+                            
                             
                             <label className={`block border-2 p-4 rounded-xl cursor-pointer transition-colors ${paymentMethod === 'paystack' ? 'border-emerald' : 'border-stone-200'}`}>
                                 <div className="flex items-center gap-3">
