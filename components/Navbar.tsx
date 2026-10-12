@@ -3,15 +3,16 @@
 import { useState, useEffect } from 'react';
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faMagnifyingGlass, faShoppingCart, faBars, faArrowLeft, faXmark, faHeart as faSolidHeart } from '@fortawesome/free-solid-svg-icons';
+import { faMagnifyingGlass, faShoppingCart, faBars, faArrowLeft, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { faHeart, faUser } from '@fortawesome/free-regular-svg-icons';
 import AuthModal from './AuthModal';
 import CartSlider from './CartSlider';
 
 export default function Navbar() {
     const router = useRouter();
+    const pathname = usePathname();
     const [isAuthModalOpen, setisAuthModalOpen] = useState(false);
     const [isCartOpen, setIsCartOpen] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -42,6 +43,10 @@ export default function Navbar() {
             window.removeEventListener('authStatusChanged', handleAuthChange);
         };
     }, []);
+
+    if (pathname.startsWith('/admin')) {
+        return null;
+    }
 
     const searchBestsellers = [
         { id: "1", name: "CeraVe Foaming Facial Cleanser", price: 13500, image: "/images/products/cerave-cleanser.jpg" },

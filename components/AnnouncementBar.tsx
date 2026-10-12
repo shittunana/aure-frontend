@@ -1,16 +1,21 @@
-export default function AnnouncementBar() {
+"use client";
 
-    const announcementText = "DROP A REVIEW AND GET A DISCOUNT FOR YOUR NEXT ORDER | WHATSAPP:08146475695";
-    const repeatedText = Array(5).fill(announcementText);
+import { usePathname } from "next/navigation";
+
+export default function AnnouncementBar() {
+    const pathname = usePathname();
+
+    if (pathname.startsWith('/admin')) {
+        return null;
+    }
 
     return (
-        <div className="w-full bg-emerald text-ivory text-xs py-2 text-center font-medium tracking-wide overflow-hidden whitespace-nowrap border-b border-gold-soft">
-            <div className="inline-block animate-marquee">
-                {repeatedText.map((text, index) => (
-                    <span key={index} className="mx-8">{text}</span>
-                ))}
+        <div className="w-full bg-emerald text-white text-xs font-bold py-2 overflow-hidden whitespace-nowrap border-b border-emerald-600">
+            <div className="inline-block animate-marquee uppercase tracking-widest space-x-12">
+                <span>DROP A REVIEW AND GET A DISCOUNT FOR YOUR NEXT ORDER | WHATSAPP: 08146475695</span>
+                <span>DROP A REVIEW AND GET A DISCOUNT FOR YOUR NEXT ORDER | WHATSAPP: 08146475695</span>
+                <span>DROP A REVIEW AND GET A DISCOUNT FOR YOUR NEXT ORDER | WHATSAPP: 08146475695</span>
             </div>
         </div>
-
     );
 }

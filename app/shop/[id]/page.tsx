@@ -13,9 +13,16 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
     const [quantity, setQuantity] = useState(1);
     const [wishlist, setWishlist] = useState<string[]>([]);
     const [cartStatus, setCartStatus] = useState<string>('idle');
-    const product = allProducts.find(p => p.id === resolvedParams.id);
+    const [product, setProduct] = useState<any>(null);
+    const [isLoaded, setIsLoaded] = useState(false);
 
     useEffect(() => {
+        const customProducts = JSON.parse(localStorage.getItem('aure_custom_products') || '[]');
+        const combined = [...customProducts, ...allProducts];
+        const found = combined.find(p => p.id.toString() === resolvedParams.id);
+        setProduct(found);
+        setIsLoaded(true);
+
         const loadWishlist = () => {
             const storedWishlist = JSON.parse(localStorage.getItem('aure_wishlist') || '[]');
             setWishlist(storedWishlist.map((item: any) => item.id.toString()));
@@ -25,10 +32,12 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
 
         window.addEventListener('wishlistUpdated', loadWishlist);
         return () => window.removeEventListener('wishlistUpdated', loadWishlist);
-    }, []);
+    }, [resolvedParams.id]);
 
     const increaseQuantity = () => setQuantity((prev) => prev + 1);
     const decreaseQuantity = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
+
+    if (!isLoaded) return <div className="min-h-screen bg-ivory pt-32 text-center font-bold">Loading product...</div>;
 
     if (!product) {
         return (

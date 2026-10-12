@@ -1,12 +1,18 @@
 "use client";
 
-import { use } from "react";
+import { use, useState, useEffect } from "react";
 import Link from "next/link";
 import { allProducts } from "@/data/products";
 import ProductGrid from "@/components/ProductGrid";
 
 export default function BrandProductsPage({ params }: { params: Promise<{ brandName: string }> }) {
     const resolvedParams = use(params);
+    const [products, setProducts] = useState(allProducts);
+
+    useEffect(() => {
+        const customProducts = JSON.parse(localStorage.getItem('aure_custom_products') || '[]');
+        setProducts([...customProducts, ...allProducts]);
+    }, []);
     
     const formattedBrandSlug = resolvedParams.brandName.toLowerCase();
     
@@ -16,7 +22,7 @@ export default function BrandProductsPage({ params }: { params: Promise<{ brandN
         .join(' ')
         .replace(' And ', ' & ');
 
-    const brandProducts = allProducts.filter(product => {
+    const brandProducts = products.filter(product => {
         const productBrandSlug = product.brand.toLowerCase().replace(/\s+/g, '-').replace(/&/g, 'and').replace(/'/g, '');
         return productBrandSlug === formattedBrandSlug || product.brand.toLowerCase() === formattedBrandSlug;
     });

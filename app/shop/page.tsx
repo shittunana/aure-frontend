@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useState, useEffect } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -11,11 +11,38 @@ import { allProducts } from "@/data/products";
 function ShopContent() {
     const searchParams = useSearchParams();
     const searchQuery = searchParams.get("q")?.toLowerCase() || "";
+    const [products, setProducts] = useState(allProducts);
+    const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
 
-    const displayedProducts = allProducts.filter(product => 
-        product.name.toLowerCase().includes(searchQuery) ||
-        product.brand.toLowerCase().includes(searchQuery)
-    );
+    useEffect(() => {
+        const customProducts = JSON.parse(localStorage.getItem('aure_custom_products') || '[]');
+        const deletedStaticIds = JSON.parse(localStorage.getItem('aure_deleted_static_products') || '[]');
+        
+        const publishedCustom = customProducts.filter((p: any) => p.isPublished === true);
+        const activeStatic = allProducts.filter((p: any) => !deletedStaticIds.includes(p.id.toString()));
+
+        setProducts([...publishedCustom, ...activeStatic]);
+    }, []);
+
+    const handleBrandToggle = (brand: string) => {
+        if (selectedBrands.includes(brand)) {
+            setSelectedBrands(selectedBrands.filter(b => b !== brand));
+        } else {
+            setSelectedBrands([...selectedBrands, brand]);
+        }
+    };
+
+    const brandsList = ["CeraVe", "COSRX", "Dove", "Facefacts", "Dr. Rashel", "Mary & May"];
+
+    const displayedProducts = products.filter(product => {
+        const matchesSearch = product.name.toLowerCase().includes(searchQuery) ||
+            product.brand.toLowerCase().includes(searchQuery);
+        
+        const matchesBrand = selectedBrands.length === 0 || 
+            selectedBrands.some(b => b.toLowerCase() === product.brand.toLowerCase());
+
+        return matchesSearch && matchesBrand;
+    });
 
     return (
         <main className="min-h-screen bg-ivory pt-8 pb-20 px-4">
@@ -45,8 +72,16 @@ function ShopContent() {
                             <div>
                                 <h3 className="font-bold text-ink mb-4">Brands</h3>
                                 <div className="flex flex-col gap-2">
-                                    {["CeraVe", "COSRX", "Dove", "Facefacts", "Dr. Rashel", "Mary & May"].map((brand) => (
-                                        <label key={brand} className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-emerald"><input type="checkbox" className="accent-emerald"/>{brand}</label>
+                                    {brandsList.map((brand) => (
+                                        <label key={brand} className="flex items-center gap-2 text-sm text-stone-600 cursor-pointer hover:text-emerald">
+                                            <input 
+                                                type="checkbox" 
+                                                checked={selectedBrands.includes(brand)}
+                                                onChange={() => handleBrandToggle(brand)}
+                                                className="accent-emerald"
+                                            />
+                                            {brand}
+                                        </label>
                                     ))}
                                 </div>
                             </div>
@@ -57,7 +92,9 @@ function ShopContent() {
                         {displayedProducts.length === 0 ? (
                             <div className="py-20 text-center bg-white border border-stone-100 rounded-2xl shadow-sm">
                                 <h2 className="text-xl font-bold text-ink mb-2">No products found</h2>
-                                <Link href="/shop" className="inline-block mt-6 px-6 py-3 bg-stone-100 hover:bg-stone-200 text-ink font-bold rounded-xl transition-colors">Clear Search</Link>
+                                <Link href="/shop" className="inline-block mt-6 px-6 py-3 bg-stone-100 hover:bg-stone-200 text-ink font-bold rounded-xl transition-colors">
+                                    Clear Filters
+                                </Link>
                             </div>
                         ) : (
                             <ProductGrid products={displayedProducts} />
